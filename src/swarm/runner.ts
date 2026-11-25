@@ -90,6 +90,8 @@ export class Runner {
   /** The build in progress holds it. Each build gets a fresh one. */
   private token: Token = { dead: true };
   private io: IntersectionObserver | null = null;
+  /** Watches the whole screen, for sections leaving it while they build or wait. */
+  private offscreen: IntersectionObserver | null = null;
   private running = false;
   /** Whether the observer has reported where the sections are since start(). */
   private placed = false;
@@ -108,6 +110,7 @@ export class Runner {
     if (trigger) {
       this.triggers.set(trigger, key);
       this.io?.observe(trigger);
+      this.offscreen?.observe(trigger);
     }
     if (this.remembered.has(key)) this.finish(key); // built earlier this session
     this.changed();
@@ -125,6 +128,7 @@ export class Runner {
     if (trigger) {
       this.triggers.delete(trigger);
       this.io?.unobserve(trigger);
+      this.offscreen?.unobserve(trigger);
     }
     // The kill sent the queue back to waiting; queue again whatever is still in view.
     if (wasBuilding && this.running) this.observe();
@@ -152,6 +156,8 @@ export class Runner {
     this.kill();
     this.io?.disconnect();
     this.io = null;
+    this.offscreen?.disconnect();
+    this.offscreen = null;
     clearBoost(this.pace);
   }
 
@@ -279,10 +285,20 @@ export class Runner {
       },
       { rootMargin: ROOT_MARGIN },
     );
+    // A section that leaves the screen completely while it builds or waits its turn is
+    // finished at once: nobody would see it, and the one scrolled to can start now.
+    this.offscreen ??= new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const key = this.triggers.get(entry.target);
+        const state = key ? this.state(key) : undefined;
+        if (!entry.isIntersecting && (state === "building" || state === "queued")) this.finishNow(key!);
+      }
+    });
     // Observing afresh reports where every trigger is now, so sections in view queue up.
     for (const trigger of this.triggers.keys()) {
       this.io.unobserve(trigger);
       this.io.observe(trigger);
+      this.offscreen.observe(trigger);
     }
   }
 
