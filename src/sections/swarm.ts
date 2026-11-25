@@ -1,5 +1,6 @@
 import { mountSwarm } from "@/swarm/mount";
 import type { SectionScript } from "@/swarm/sections";
+import { experience } from "./Experience.swarm";
 import { hero } from "./Hero.swarm";
 import { proof } from "./Proof.swarm";
 
@@ -10,6 +11,7 @@ import { proof } from "./Proof.swarm";
 export const scripts = {
   hero: { name: "hero", script: hero },
   proof: { name: "numbers", script: proof },
+  experience: { name: "experience table", script: experience },
 } satisfies Record<string, SectionScript>;
 
 /**

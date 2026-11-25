@@ -2,11 +2,14 @@ import { profile } from "@content/profile";
 import { cx } from "@/lib/cx";
 import ui from "@/styles/ui.module.css";
 import styles from "./Experience.module.css";
+import { SwarmSection } from "./SwarmSection";
 
+// The head script may mark the section data-built before hydration (see the layout).
 export function Experience() {
   const { span, rows } = profile.experience;
   return (
-    <section className={ui.sec} id="experience">
+    <section className={ui.sec} id="experience" data-swarm="experience" suppressHydrationWarning>
+      <SwarmSection section="experience" />
       <h2 data-b="text">
         Experience<small>{span}</small>
       </h2>
