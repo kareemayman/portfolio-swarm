@@ -256,4 +256,9 @@
     opacity: 0;
     pointer-events: none;
   }
+
+  /* A line drawn through --p (scaleX(var(--p, 1))) starts undrawn. */
+  &[data-p]:not(.on) {
+    --p: 0;
+  }
 }

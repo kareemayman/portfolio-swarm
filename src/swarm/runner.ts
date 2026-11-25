@@ -407,10 +407,13 @@ function documentOrder(a: Element, b: Element): number {
   return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
-/** A section's roots and everything inside them marked with data-b. */
+// What a section builds: elements marked data-b, and lines drawn through --p (data-p).
+const BUILT = "[data-b], [data-p]";
+
+/** A section's roots, and everything inside them, that the section builds. */
 function elements(roots: HTMLElement[]): Element[] {
   return roots.flatMap((root) => [
-    ...(root.hasAttribute("data-b") ? [root] : []),
-    ...root.querySelectorAll("[data-b]"),
+    ...(root.matches(BUILT) ? [root] : []),
+    ...root.querySelectorAll(BUILT),
   ]);
 }
