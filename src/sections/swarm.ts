@@ -1,10 +1,15 @@
 import { mountSwarm } from "@/swarm/mount";
 import type { SectionScript } from "@/swarm/sections";
 import { hero } from "./Hero.swarm";
+import { proof } from "./Proof.swarm";
 
-/** The sections the swarm builds, by the key their roots carry in `data-swarm`. */
+/**
+ * The sections the swarm builds, by the key their roots carry in `data-swarm`, with the
+ * name the control bar shows while each builds.
+ */
 export const scripts = {
   hero: { name: "hero", script: hero },
+  proof: { name: "numbers", script: proof },
 } satisfies Record<string, SectionScript>;
 
 /**

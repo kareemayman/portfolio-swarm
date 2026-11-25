@@ -251,4 +251,9 @@
   &[data-b="line"]:not(.on) {
     border-bottom-color: transparent;
   }
+
+  &[data-b="count"]:not(.on) {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
