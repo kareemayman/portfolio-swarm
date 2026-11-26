@@ -176,17 +176,22 @@ export class Runner {
    * back to waiting, overlays are cleared and the cursors are freed.
    */
   kill(): void {
-    this.token.dead = true;
-    if (this.current) this.finish(this.current);
+    this.endBuild();
     for (const key of this.queue) {
       const section = this.sections.get(key);
       if (section) section.state = "pending";
     }
     this.queue = [];
+    this.changed();
+  }
+
+  /** Ends the build in progress: finishes its section, clears overlays, frees the cursors. */
+  private endBuild(): void {
+    this.token.dead = true;
+    if (this.current) this.finish(this.current);
     this.current = null;
     for (const overlay of this.options.layer.querySelectorAll(".tmp")) overlay.remove();
     this.release();
-    this.changed();
   }
 
   /** Finishes every section at once (Skip). */
@@ -302,6 +307,20 @@ export class Runner {
     }
   }
 
+  /**
+   * Finishes the sections still waiting above the view. A jump down the page (the End
+   * key, a fast fling) skips sections without the observer ever seeing them cross the
+   * screen, so it never reports them.
+   */
+  private finishPassed(): void {
+    for (const [key, section] of this.sections) {
+      const trigger = section.roots.at(-1);
+      if (section.state === "pending" && trigger && trigger.getBoundingClientRect().bottom < 0) {
+        this.finish(key);
+      }
+    }
+  }
+
   private inView(key: string): boolean {
     const trigger = this.sections.get(key)?.roots.at(-1);
     if (!trigger) return false;
@@ -330,9 +349,11 @@ export class Runner {
     const section = this.sections.get(key);
     if (!section || section.state === "built") return;
     if (this.current === key) {
-      // The kill finishes it and sends the queue back to waiting, so queue again what is in view.
-      this.kill();
-      this.observe();
+      // Only this build ends. The queue keeps its place and the next section starts at
+      // once, and pump() says so, so the bar goes straight from one to the other.
+      this.endBuild();
+      this.finishPassed();
+      void this.pump();
       return;
     }
     this.queue = this.queue.filter((k) => k !== key);
