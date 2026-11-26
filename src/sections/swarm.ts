@@ -3,7 +3,7 @@ import type { SectionScript } from "@/swarm/sections";
 import { experience } from "./Experience.swarm";
 import { hero } from "./Hero.swarm";
 import { proof } from "./Proof.swarm";
-import { work } from "./Work.swarm";
+import { index, work } from "./Work.swarm";
 
 /**
  * The sections the swarm builds, by the key their roots carry in `data-swarm`, with the
@@ -14,6 +14,7 @@ export const scripts = {
   proof: { name: "numbers", script: proof },
   experience: { name: "experience table", script: experience },
   work: { name: "project cards", script: work },
+  index: { name: "project index", script: index },
 } satisfies Record<string, SectionScript>;
 
 /**

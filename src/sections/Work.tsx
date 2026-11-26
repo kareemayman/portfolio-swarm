@@ -82,8 +82,9 @@ function IndexRow({ project }: { project: Project }) {
   );
 }
 
-// The swarm builds the heading and the cards as one section (see Work.swarm.ts). The head
-// script may mark them data-built before hydration (see the layout).
+// The swarm builds the heading and the cards as one section, and the index as another
+// (see Work.swarm.ts). The head script may mark them data-built before hydration (see the
+// layout).
 export function Work() {
   return (
     <section className={ui.sec} id="work">
@@ -98,7 +99,8 @@ export function Work() {
           ))}
         </div>
 
-        <div className={styles.index} id="index">
+        <div className={styles.index} id="index" data-swarm="index" suppressHydrationWarning>
+          <SwarmSection section="index" />
           <div className={styles.indexHead}>
             <h3 data-b="text">
               All work<small>click to open</small>

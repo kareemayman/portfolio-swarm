@@ -15,11 +15,11 @@ Kareem Ayman's portfolio. Three agent cursors (`fe`, `be`, `ai`) build each sect
 
 Build one milestone at a time in the order of handoff section 13, and stop for review after each one.
 
-Current milestone: **3, every page section, on `feat/page-sections`.** Done so far: 3a, the numbers (`count`); 3b, the experience table (`draw`, `lines`); 3c, the project cards (`fill`, `tag`, `chips`). Parts, one section each: 3a numbers; 3b experience table (`draw`, `lines`); 3c project cards (`fill`, `tag`, `chips`); 3d project index (`sweep`); 3e right now (`heatSweep`); 3f stack; 3g outside work; 3h contact and console (`typePh`, the final gather); 3i checks at 1× and 2×, with fast scrolling and at 390px. Merged into `main`: milestone 2, engine core (pull request #2, 2026-11-24), and Lenis smooth scrolling (pull request #3, 2026-11-24). Update this line as work lands.
+Current milestone: **3, every page section, on `feat/page-sections`.** Done so far: 3a, the numbers (`count`); 3b, the experience table (`draw`, `lines`); 3c, the project cards (`fill`, `tag`, `chips`); 3d, the project index (`sweep`). Parts, one section each: 3a numbers; 3b experience table (`draw`, `lines`); 3c project cards (`fill`, `tag`, `chips`); 3d project index (`sweep`); 3e right now (`heatSweep`); 3f stack; 3g outside work; 3h contact and console (`typePh`, the final gather); 3i checks at 1× and 2×, with fast scrolling and at 390px. Merged into `main`: milestone 2, engine core (pull request #2, 2026-11-24), and Lenis smooth scrolling (pull request #3, 2026-11-24). Update this line as work lands.
 
 Milestone 1 deliberately leaves these for the milestone that owns them:
 
-- Work index filters, hover previews and the project-page overlay (4). Cards and rows are plain links to `/work/[slug]`.
+- Work index filters, hover previews and the project-page overlay (4). Cards and rows are plain links to `/work/[slug]`. Frontend's part of the index build, popping the filter chips, comes with the filters; until then it sits that section out.
 - The agent console (5). It is markup with disabled controls and says it is offline. No guard count or source count is shown, because those would be invented numbers.
 - Project media (4). `ProjectArt` draws placeholder SVG screens ported from the prototype's canvas art; `poster` is optional in the schema until recordings exist. The two confidential projects keep illustrative art for good.
 - The `/` shortcut hinted in the nav (5).

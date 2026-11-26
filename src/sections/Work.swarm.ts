@@ -1,6 +1,7 @@
 import { box } from "@/swarm/actions/box";
 import { chips } from "@/swarm/actions/chips";
 import { fill } from "@/swarm/actions/fill";
+import { sweep } from "@/swarm/actions/sweep";
 import { tag } from "@/swarm/actions/tag";
 import { type, typeAll } from "@/swarm/actions/type";
 import type { Agent } from "@/swarm/agents";
@@ -40,3 +41,20 @@ async function card(a: Agent, el: HTMLElement, T: Token): Promise<void> {
   await chips(a, el.querySelectorAll('[data-b="chip"]'), T);
   await typeAll(a, pick(el, ":scope > :last-child").querySelectorAll<HTMLElement>('[data-b="text"]'), T);
 }
+
+/**
+ * The project index, a section of its own: ai sweeps in the first half of the rows while
+ * backend types the heading and sweeps in the rest. frontend's part, popping the filter
+ * chips, comes with the filters in milestone 4.
+ */
+export const index: Script = async (T, { be, ai }, [root]) => {
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-b="row"]')];
+  const half = Math.ceil(rows.length / 2);
+  await Promise.all([
+    track(be, T, async () => {
+      await type(be, pick(root, "h3"), T);
+      await sweep(be, rows.slice(half), T);
+    }),
+    track(ai, T, () => sweep(ai, rows.slice(0, half), T)),
+  ]);
+};
