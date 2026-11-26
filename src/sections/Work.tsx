@@ -5,6 +5,7 @@ import type { Layer, Project } from "@content/schema";
 import { ProjectArt } from "@/components/ProjectArt";
 import ui from "@/styles/ui.module.css";
 import styles from "./Work.module.css";
+import { SwarmSection } from "./SwarmSection";
 
 const LAYER_NAME: Record<Layer, string> = { fe: "Frontend", be: "Backend", ai: "AI" };
 
@@ -81,14 +82,17 @@ function IndexRow({ project }: { project: Project }) {
   );
 }
 
+// The swarm builds the heading and the cards as one section (see Work.swarm.ts). The head
+// script may mark them data-built before hydration (see the layout).
 export function Work() {
   return (
     <section className={ui.sec} id="work">
-      <h2 data-b="text">
+      <SwarmSection section="work" />
+      <h2 data-b="text" data-swarm="work" suppressHydrationWarning>
         Selected work<small>{projects.length} projects</small>
       </h2>
       <div className={ui.secBody}>
-        <div className={styles.cards}>
+        <div className={styles.cards} data-swarm="work" suppressHydrationWarning>
           {featured.map((p) => (
             <Card project={p} key={p.slug} />
           ))}
