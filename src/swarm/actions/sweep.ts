@@ -1,5 +1,6 @@
 import type { Agent } from "../agents";
 import { docRect, rendered } from "../dom";
+import { click } from "../overlay";
 import { tween, type Token } from "../time";
 import { move } from "./move";
 
@@ -35,5 +36,37 @@ export async function sweep(a: Agent, rows: Iterable<HTMLElement>, T: Token): Pr
       row.setAttribute("style", style ?? "");
       if (style === null) row.removeAttribute("style");
     }
+  }
+}
+
+/**
+ * Sweeps an activity grid in, week by week: the cursor clicks just above the top-left
+ * corner of the grid's frame and rides along its top edge, and each column (`data-b="col"`)
+ * gets `.on`, growing in through its CSS, as the cursor passes its left edge.
+ */
+export async function heatSweep(a: Agent, grid: HTMLElement, T: Token): Promise<void> {
+  const cols = [...grid.querySelectorAll<HTMLElement>('[data-b="col"]')];
+  if (!rendered(grid)) {
+    for (const col of cols) col.classList.add("on");
+    return;
+  }
+
+  // The frame, not the grid: on a narrow screen the grid scrolls sideways inside it.
+  const r = docRect(grid.parentElement ?? grid);
+  const y = r.y - 8;
+  await move(a, r.x, y, T, 260);
+  click(a);
+  try {
+    const lefts = cols.map((col) => docRect(col).x); // nothing moves during the sweep
+    await tween(1100, T, (e) => {
+      const x = r.x + r.w * e;
+      a.set(x, y);
+      cols.forEach((col, i) => {
+        if (lefts[i] <= x) col.classList.add("on");
+      });
+    });
+  } finally {
+    // Swept or stopped, every column ends shown, with those scrolled out of the frame.
+    for (const col of cols) col.classList.add("on");
   }
 }

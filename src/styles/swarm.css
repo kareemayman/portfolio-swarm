@@ -314,4 +314,12 @@
     clip-path: inset(0 100% 0 0);
     pointer-events: none;
   }
+
+  /* A week of the activity grid grows in from the bottom as heatSweep() passes it, through
+     its own transition (Now.module.css). */
+  &[data-b="col"]:not(.on) {
+    opacity: 0;
+    transform: scaleY(0.3);
+    pointer-events: none;
+  }
 }

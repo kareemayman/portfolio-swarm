@@ -80,7 +80,7 @@ The prototype's code says "case study" (`.cs-*` classes, the `CASE STUDY` script
 
 ## Numbers to tune
 
-Every number that changes how the build looks or feels, as of 3d. Add new ones here as each part lands. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
+Every number that changes how the build looks or feels, as of 3e. Add new ones here as each part lands. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
 
 **Speed, and when sections build**
 
@@ -121,6 +121,7 @@ Every number that changes how the build looks or feels, as of 3d. Add new ones h
 | A tag: pause before heading for a swatch, the move, pause before the swatches fade | 120ms, 300ms, 200ms | `tag` in `src/swarm/actions/tag.ts` |
 | Chips: hop to each, pause after each click | 190ms, 50ms | `chips` in `src/swarm/actions/chips.ts` |
 | A row: move to its left edge, then the ride across it | 160ms, 300ms | `sweep` in `src/swarm/actions/sweep.ts` |
+| The activity grid: move to its top-left corner, then the ride across it | 260ms, 1100ms | `heatSweep` in `src/swarm/actions/sweep.ts` |
 
 **Section scripts: who waits, and how long**
 
@@ -143,6 +144,7 @@ Every number that changes how the build looks or feels, as of 3d. Add new ones h
 | The caret's blink | 0.8s | `swarm-blink` in `src/styles/swarm.css` |
 | Pictures and chips appearing: the fade, and growing from 85% | 0.25s, 0.35s | the build states in `src/styles/swarm.css` |
 | A tag easing into its color | 0.3s | `.tag` in `src/styles/ui.module.css` |
+| A week of the activity grid appearing: the fade, and growing from 30% height | 0.3s, 0.4s | `.col` in `src/sections/Now.module.css`; the 30% in the build states in `src/styles/swarm.css` |
 | The bar's dot blinking while it builds | 0.7s | `.busy i` in `src/swarm/ControlBar.module.css` |
 
 **Smooth scrolling**
