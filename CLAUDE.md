@@ -78,6 +78,78 @@ The prototype's code says "case study" (`.cs-*` classes, the `CASE STUDY` script
 - **Project pages are one view on two routes.** `/work/[slug]` renders the page for direct visits; the intercepting route shows the same content as an overlay with its own runner.
 - **One content source.** `content/` feeds the page, the project pages, the agent's knowledge base and the scripted fallback.
 
+## Numbers to tune
+
+Every number that changes how the build looks or feels, as of 3c. Add new ones here as each part lands. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
+
+**Speed, and when sections build**
+
+| What | Value | Where |
+| --- | --- | --- |
+| The speeds on the bar | 1×, 2× | `SPEEDS` in `src/swarm/ControlBar.tsx` |
+| Catch-up speed while more sections wait their turn | ×1.9 | `QUEUE_BOOST` in `src/swarm/runner.ts` |
+| A section starts when its last root scrolls above this line | 82% down the screen | `ROOT_MARGIN` (`-18%`) in `src/swarm/runner.ts` |
+| First build: wait for the fonts, at most this long, then let the cursors drift in | 1500ms, then 350ms | `mountSwarm` in `src/swarm/mount.ts` |
+| Replay: pause before building again | 250ms | `replay` in `src/swarm/mount.ts` |
+| The head script gives up and shows the whole page | 4s | the inline script in `src/app/layout.tsx` |
+
+**Cursors**
+
+| What | Value | Where |
+| --- | --- | --- |
+| How long a move takes | 0.75ms per px, from 240 to 760ms | `move` in `src/swarm/actions/move.ts` |
+| How far a move bows to the side | 12% of the distance, at most 60px | `move` in `src/swarm/actions/move.ts` |
+| Idle follow: share of the gap to the mouse closed every 1/120s | fe 0.07, be 0.095, ai 0.12 | `perFrame` in `src/swarm/idle.ts` |
+| Idle wobble | ±6px | `startIdle` in `src/swarm/idle.ts` |
+| Each cursor's place beside the mouse | fe (−40, 26), be (22, 40), ai (40, −4) | `SPECS` in `src/swarm/agents.ts` |
+| Where they park with no mouse | 170px from the right, 60% down | `startIdle` in `src/swarm/idle.ts` |
+| Where they come in from | 30px below the screen, 120px from the right | `placeBelow` in `src/swarm/mount.ts` |
+
+**Actions**
+
+| What | Value | Where |
+| --- | --- | --- |
+| Typing | 120 characters a second, at most 650ms an element | `CHARS_PER_SECOND`, `MAX_MS` in `src/swarm/actions/type.ts` |
+| How closely the cursor glides after the caret | 20ms | `GLIDE_MS` in `src/swarm/actions/type.ts` |
+| Dragging out a box | 300ms + 0.35ms per px of width plus height, at most 720ms | `box` in `src/swarm/actions/box.ts` |
+| The hero's guide sliding in | 520ms | `vguide` in `src/swarm/actions/guide.ts` |
+| The nav's line being drawn | 620ms | `hline` in `src/swarm/actions/guide.ts` |
+| Font picker: pause on an option, hop to the next, pause before the click | 240ms, 200ms, 200ms | `font` in `src/swarm/actions/font.ts` |
+| Counting up | 700ms + 1ms per unit of the number, at most 1200ms | `count` in `src/swarm/actions/count.ts` |
+| A divider: move to its start, then draw it | 240ms, 380ms | `draw` in `src/swarm/actions/draw.ts` |
+| A picture: outline up before the click, then before it fades | 260ms, 220ms | `fill` in `src/swarm/actions/fill.ts` |
+| A tag: pause before heading for a swatch, the move, pause before the swatches fade | 120ms, 300ms, 200ms | `tag` in `src/swarm/actions/tag.ts` |
+| Chips: hop to each, pause after each click | 190ms, 50ms | `chips` in `src/swarm/actions/chips.ts` |
+
+**Section scripts: who waits, and how long**
+
+| What | Value | Where |
+| --- | --- | --- |
+| Hero: frontend pauses after the draft name, before the font picker | 240ms | `src/sections/Hero.swarm.ts` |
+| Hero: ai starts after | 300ms | `src/sections/Hero.swarm.ts` |
+| Numbers: backend and ai start after | 150ms, 300ms | `src/sections/Proof.swarm.ts` |
+| Experience: frontend waits after the frame, before row 3 | 600ms | `src/sections/Experience.swarm.ts` |
+| Cards: ai starts after | 200ms | `src/sections/Work.swarm.ts` |
+
+**CSS.** Three of these have a JS timer that removes the element or class a little after they end. Change both together.
+
+| What | Value | Where |
+| --- | --- | --- |
+| A click's ripple | 0.5s | `swarm-ripple` in `src/styles/swarm.css`; removed after 600ms in `click`, `src/swarm/overlay.ts` |
+| An overlay fading out | 0.35s | `#swarm .fade-out` in `src/styles/swarm.css`; removed after 400ms in `fadeOut`, `src/swarm/overlay.ts` |
+| The font swap's blur | 0.5s | `swarm-swap` in `src/styles/swarm.css`; class removed after 600ms in `font`, `src/swarm/actions/font.ts` |
+| A popover opening (font picker, swatches) | 0.2s | `swarm-popin` in `src/styles/swarm.css` |
+| The caret's blink | 0.8s | `swarm-blink` in `src/styles/swarm.css` |
+| Pictures and chips appearing: the fade, and growing from 85% | 0.25s, 0.35s | the build states in `src/styles/swarm.css` |
+| A tag easing into its color | 0.3s | `.tag` in `src/styles/ui.module.css` |
+| The bar's dot blinking while it builds | 0.7s | `.busy i` in `src/swarm/ControlBar.module.css` |
+
+**Smooth scrolling**
+
+| What | Value | Where |
+| --- | --- | --- |
+| Lenis's glide: lower is floatier (Lenis's default is 0.1) | 0.075 | `lerp` in `src/components/SmoothScroll.tsx` |
+
 ## Rules that constrain every change
 
 These come from handoff section 2 and are not negotiable.
