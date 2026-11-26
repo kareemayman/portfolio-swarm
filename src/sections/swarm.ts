@@ -2,6 +2,7 @@ import { mountSwarm } from "@/swarm/mount";
 import type { SectionScript } from "@/swarm/sections";
 import { experience } from "./Experience.swarm";
 import { hero } from "./Hero.swarm";
+import { now } from "./Now.swarm";
 import { proof } from "./Proof.swarm";
 import { index, work } from "./Work.swarm";
 
@@ -15,6 +16,7 @@ export const scripts = {
   experience: { name: "experience table", script: experience },
   work: { name: "project cards", script: work },
   index: { name: "project index", script: index },
+  now: { name: "right now", script: now },
 } satisfies Record<string, SectionScript>;
 
 /**
