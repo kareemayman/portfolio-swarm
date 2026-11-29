@@ -15,7 +15,7 @@ Kareem Ayman's portfolio. Three agent cursors (`fe`, `be`, `ai`) build each sect
 
 Build one milestone at a time in the order of handoff section 13, and stop for review after each one.
 
-Current milestone: **3, every page section, on `feat/page-sections`.** Done so far: 3a, the numbers (`count`); 3b, the experience table (`draw`, `lines`); 3c, the project cards (`fill`, `tag`, `chips`); 3d, the project index (`sweep`); 3e, right now (`heatSweep`); 3f, the stack. Parts, one section each: 3a numbers; 3b experience table (`draw`, `lines`); 3c project cards (`fill`, `tag`, `chips`); 3d project index (`sweep`); 3e right now (`heatSweep`); 3f stack; 3g outside work; 3h contact and console (`typePh`, the final gather); 3i checks at 1× and 2×, with fast scrolling and at 390px. Merged into `main`: milestone 2, engine core (pull request #2, 2026-11-24), and Lenis smooth scrolling (pull request #3, 2026-11-24). Update this line as work lands.
+Current milestone: **3, every page section, on `feat/page-sections`.** Done so far: 3a, the numbers (`count`); 3b, the experience table (`draw`, `lines`); 3c, the project cards (`fill`, `tag`, `chips`); 3d, the project index (`sweep`); 3e, right now (`heatSweep`); 3f, the stack; 3g, outside work. Parts, one section each: 3a numbers; 3b experience table (`draw`, `lines`); 3c project cards (`fill`, `tag`, `chips`); 3d project index (`sweep`); 3e right now (`heatSweep`); 3f stack; 3g outside work; 3h contact and console (`typePh`, the final gather); 3i checks at 1× and 2×, with fast scrolling and at 390px. Merged into `main`: milestone 2, engine core (pull request #2, 2026-11-24), and Lenis smooth scrolling (pull request #3, 2026-11-24). Update this line as work lands.
 
 Milestone 1 deliberately leaves these for the milestone that owns them:
 
@@ -80,7 +80,7 @@ The prototype's code says "case study" (`.cs-*` classes, the `CASE STUDY` script
 
 ## Numbers to tune
 
-Every number that changes how the build looks or feels, as of 3f. Add new ones here as each part lands. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
+Every number that changes how the build looks or feels, as of 3g. Add new ones here as each part lands. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
 
 **Speed, and when sections build**
 
@@ -134,6 +134,7 @@ Every number that changes how the build looks or feels, as of 3f. Add new ones h
 | Cards: ai starts after | 200ms | `src/sections/Work.swarm.ts` |
 | Right now: backend starts on the GitHub panel after | 400ms | `src/sections/Now.swarm.ts` |
 | Stack: backend and ai start after | 150ms, 300ms | `src/sections/Stack.swarm.ts` |
+| Outside work: ai starts on its card after | 250ms | `src/sections/Outside.swarm.ts` |
 
 **CSS.** Three of these have a JS timer that removes the element or class a little after they end. Change both together.
 

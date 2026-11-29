@@ -3,6 +3,7 @@ import type { SectionScript } from "@/swarm/sections";
 import { experience } from "./Experience.swarm";
 import { hero } from "./Hero.swarm";
 import { now } from "./Now.swarm";
+import { outside } from "./Outside.swarm";
 import { proof } from "./Proof.swarm";
 import { stack } from "./Stack.swarm";
 import { index, work } from "./Work.swarm";
@@ -19,6 +20,7 @@ export const scripts = {
   index: { name: "project index", script: index },
   now: { name: "right now", script: now },
   stack: { name: "stack", script: stack },
+  outside: { name: "outside work", script: outside },
 } satisfies Record<string, SectionScript>;
 
 /**
