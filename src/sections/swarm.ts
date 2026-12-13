@@ -1,5 +1,6 @@
 import { mountSwarm } from "@/swarm/mount";
 import type { SectionScript } from "@/swarm/sections";
+import { ask } from "./Contact.swarm";
 import { experience } from "./Experience.swarm";
 import { hero } from "./Hero.swarm";
 import { now } from "./Now.swarm";
@@ -21,6 +22,7 @@ export const scripts = {
   now: { name: "right now", script: now },
   stack: { name: "stack", script: stack },
   outside: { name: "outside work", script: outside },
+  ask: { name: "agent console", script: ask },
 } satisfies Record<string, SectionScript>;
 
 /**
