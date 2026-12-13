@@ -15,7 +15,7 @@ Kareem Ayman's portfolio. Three agent cursors (`fe`, `be`, `ai`) build each sect
 
 Build one milestone at a time in the order of handoff section 13, and stop for review after each one.
 
-Current milestone: **3, every page section, on `feat/page-sections`.** Done so far: 3a, the numbers (`count`); 3b, the experience table (`draw`, `lines`); 3c, the project cards (`fill`, `tag`, `chips`); 3d, the project index (`sweep`); 3e, right now (`heatSweep`); 3f, the stack; 3g, outside work; 3h, contact and the console (`typePh`, the final gather). Parts, one section each: 3a numbers; 3b experience table (`draw`, `lines`); 3c project cards (`fill`, `tag`, `chips`); 3d project index (`sweep`); 3e right now (`heatSweep`); 3f stack; 3g outside work; 3h contact and console (`typePh`, the final gather); 3i checks at 1× and 2×, with fast scrolling and at 390px. Merged into `main`: milestone 2, engine core (pull request #2, 2026-11-24), and Lenis smooth scrolling (pull request #3, 2026-11-24). Update this line as work lands.
+Current milestone: **3, every page section, on `feat/page-sections`: built, waiting for review.** Done: 3a, the numbers (`count`); 3b, the experience table (`draw`, `lines`); 3c, the project cards (`fill`, `tag`, `chips`); 3d, the project index (`sweep`); 3e, right now (`heatSweep`); 3f, the stack; 3g, outside work; 3h, contact and the console (`typePh`, the final gather); 3i, whole-page checks at 1× and 2×, flung fast, jumped with End and instantly, and at 390px (2026-12-12). Parts, one section each: 3a numbers; 3b experience table (`draw`, `lines`); 3c project cards (`fill`, `tag`, `chips`); 3d project index (`sweep`); 3e right now (`heatSweep`); 3f stack; 3g outside work; 3h contact and console (`typePh`, the final gather); 3i checks at 1× and 2×, with fast scrolling and at 390px. Merged into `main`: milestone 2, engine core (pull request #2, 2026-11-24), and Lenis smooth scrolling (pull request #3, 2026-11-24). Update this line as work lands.
 
 Milestone 1 deliberately leaves these for the milestone that owns them:
 
@@ -23,6 +23,8 @@ Milestone 1 deliberately leaves these for the milestone that owns them:
 - The agent console (5). It is markup with disabled controls and says it is offline. No guard count or source count is shown, because those would be invented numbers.
 - Project media (4). `ProjectArt` draws placeholder SVG screens ported from the prototype's canvas art; `poster` is optional in the schema until recordings exist. The two confidential projects keep illustrative art for good.
 - The `/` shortcut hinted in the nav (5).
+
+Left for polish (7), Kareem's call (2026-12-12): the stand-in fonts. Until a web font arrives, `next/font` shows a resized system font, and Space Mono's stand-in is a resized Arial, which is proportional, so Space Mono text narrows when the real font lands; the nav's links jump 28px. Only visitors who see the page unbuilt (JavaScript off, reduced motion) can see it, on a slow font load: with the swarm, that text is still hidden then.
 
 ### Planned beyond the handoff
 
@@ -83,7 +85,7 @@ The prototype's code says "case study" (`.cs-*` classes, the `CASE STUDY` script
 
 ## Numbers to tune
 
-Every number that changes how the build looks or feels, as of 3h. Add new ones here as each part lands. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
+Every number that changes how the build looks or feels, as of 3i. Add new ones here as each part lands. Measured in 3i (2026-12-12), reading the page one section at a time: the whole page builds in about 41.5s at 1× and 21s at 2×; a section takes from 2.5s (the numbers) to 6.7s (contact) at 1×. Engine durations are at 1×: `animate`, `tween` and `sleep` divide them by `speed()`, so 2× halves them. The timers outside the actions (startup, Replay, the head script) and everything in CSS stay the same at any speed. Most numbers are the prototype's. Kareem's own picks so far: the typing pace and the idle follow's 120Hz timing, and the Lenis glide (all 2026-11-24).
 
 **Speed, and when sections build**
 
