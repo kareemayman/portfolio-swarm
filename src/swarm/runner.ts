@@ -278,14 +278,12 @@ export class Runner {
         entries.sort((a, b) => documentOrder(a.target, b.target));
         for (const entry of entries) {
           const key = this.triggers.get(entry.target);
-          if (!key) continue;
-          if (entry.isIntersecting) this.enqueue(key);
-          // Already scrolled past, as when the page opens at #work: the visitor would
-          // never see it build, and the hero's sticky nav would stay hidden.
-          else if (entry.boundingClientRect.bottom < 0 && this.state(key) === "pending") {
-            this.finishNow(key);
-          }
+          if (key && entry.isIntersecting) this.enqueue(key);
         }
+        // Sections already scrolled past are finished, whether this report names them (the
+        // page opened at #work) or not (a jump down the page skipped them). The visitor
+        // would never see them build, and the hero's sticky nav would stay hidden.
+        this.finishPassed();
         this.changed(); // the first report says the runner is going, even with nothing in view
       },
       { rootMargin: ROOT_MARGIN },
@@ -308,9 +306,9 @@ export class Runner {
   }
 
   /**
-   * Finishes the sections still waiting above the view. A jump down the page (the End
-   * key, a fast fling) skips sections without the observer ever seeing them cross the
-   * screen, so it never reports them.
+   * Finishes the sections still waiting above the view. Called on every report and when a
+   * build ends early: a jump down the page (the End key, a fast fling) skips sections
+   * without the observer ever seeing them cross the screen, so it never names them.
    */
   private finishPassed(): void {
     for (const [key, section] of this.sections) {
