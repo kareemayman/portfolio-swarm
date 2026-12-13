@@ -43,3 +43,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# the checks: the compiled engine for the test page, and screenshots
+/checks/harness/
+/checks/shots/

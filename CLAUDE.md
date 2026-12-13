@@ -36,9 +36,12 @@ pnpm build       # production build, includes type-check
 pnpm start       # serve the production build
 pnpm lint        # ESLint flat config (eslint-config-next)
 pnpm typecheck   # next typegen && tsc --noEmit
+pnpm check       # the checks; build first: it serves the last build on port 3111
+pnpm check type sweep                    # only checks whose names start with these
+pnpm check --url http://localhost:3000   # page checks against a running server
 ```
 
-There is no test runner yet.
+The checks live in `checks/` and drive headless Edge through `playwright-core` (a dev dependency, so no browser download). `checks/engine` runs the compiled engine on a bare test page (`harness.mjs`), one action or the runner at a time. `checks/page` runs against the site: one file per section, plus `page-check.mjs` for the whole page (read at 1× and 2×, flung, jumped, at 390px, Skip mid-build in every section, Replay, JavaScript off, reduced motion). `run.mjs` compiles the engine, serves the build, runs every file and prints what failed; screenshots land in `checks/shots`. They began as scratch scripts and moved here after the scratch folder was wiped (2026-12-12). Gotchas: a Playwright screenshot hides the text caret by default, which leaves `style=""` on any input, so screenshots pass `caret: "initial"`; and a check that waits for "something in this section" must not count overlays from other sections.
 
 pnpm is pinned through `packageManager` in `package.json`. pnpm blocks dependency install scripts unless they are listed under `allowBuilds` in `pnpm-workspace.yaml`, so a new dependency that needs a postinstall step has to be allowed there.
 
