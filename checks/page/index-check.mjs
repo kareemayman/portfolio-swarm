@@ -166,6 +166,37 @@ async function open(viewport = { width: 1280, height: 800 }, extra = {}) {
   await ctx.close();
 }
 
+// ---------- hovering a row ----------
+// Hovering must move nothing: no column may narrow (a line near its edge would wrap and
+// push the rows below down), and no row may change height.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => sessionStorage.setItem("swarm:built", JSON.stringify(["hero", "proof", "experience", "work", "index", "now", "stack", "outside", "ask"])));
+  await ctx.addInitScript(() => {
+    window.__shifts = [];
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__shifts.push(e.value))).observe({ type: "layout-shift" });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  await scrollToIndex(page, 60);
+  await page.waitForTimeout(400);
+  const measure = () => page.evaluate(() => [...document.querySelectorAll("#index [data-b='row']")].map((r) => ({ h: r.offsetHeight, cols: [...r.children].map((c) => c.offsetWidth).join(" ") })));
+  const rest = await measure();
+  await page.evaluate(() => (window.__shifts.length = 0));
+  const changed = [];
+  for (let i = 0; i < rest.length; i++) {
+    const box = await page.evaluate((n) => { const b = document.querySelectorAll("#index [data-b='row']")[n].getBoundingClientRect(); return { x: b.left + b.width * 0.4, y: b.top + b.height / 2 }; }, i);
+    await page.mouse.move(box.x, box.y);
+    await page.waitForTimeout(350); // the hover's transition
+    const now = await measure();
+    if (now[i].h !== rest[i].h || now[i].cols !== rest[i].cols) changed.push({ row: i, rest: rest[i], hovered: now[i] });
+  }
+  const shift = await page.evaluate(() => window.__shifts.reduce((a, v) => a + v, 0));
+  check("hovering each row changes no column's width and no row's height", changed.length === 0, JSON.stringify(changed.slice(0, 2)));
+  check("and causes no layout shift", shift === 0, String(shift));
+  await ctx.close();
+}
+
 // ---------- 390 wide ----------
 {
   const { ctx, page, errors } = await open({ width: 390, height: 844 }, { isMobile: true, hasTouch: true });

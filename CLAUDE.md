@@ -169,7 +169,7 @@ Every number that changes how the build looks or feels, as of 3i. Add new ones h
 These come from handoff section 2 and are not negotiable.
 
 - Content is server-rendered real HTML. With JavaScript off, every word is visible.
-- No layout shift. Hidden states use `opacity` (with `pointer-events: none`) or `clip-path`, never `display: none`. Not `visibility: hidden` either, though the handoff allows it (Kareem's call, 2026-11-23): like `display: none` it takes the text away from screen readers, and rule 1 says they get the whole page. Lock `min-width` and `min-height` while text types.
+- No layout shift. Hidden states use `opacity` (with `pointer-events: none`) or `clip-path`, never `display: none`. Not `visibility: hidden` either, though the handoff allows it (Kareem's call, 2026-11-23): like `display: none` it takes the text away from screen readers, and rule 1 says they get the whole page. Lock `min-width` and `min-height` while text types. Hover and focus effects count too: move things with `transform`, never padding or margins, which take width from the layout (the index rows' hover once added `padding-left`, and a line near its edge wrapped and pushed every row below down; fixed 2026-12-13).
 - `prefers-reduced-motion: reduce` shows everything built, with no cursors and no control bar.
 - The cursor layer is decorative: `aria-hidden="true"`, `pointer-events: none`, never takes focus.
 - Colors come only from the tokens in handoff section 4. Agent colors appear only on cursors, selection boxes, small role tags and layer dots.
