@@ -322,4 +322,9 @@
     transform: scaleY(0.3);
     pointer-events: none;
   }
+
+  /* An input's placeholder stays hidden until typePh() types it in. */
+  &[data-b="ph"]:not(.on)::placeholder {
+    color: transparent;
+  }
 }
