@@ -2,11 +2,14 @@ import { profile } from "@content/profile";
 import { BeatPlayer } from "@/components/BeatPlayer";
 import ui from "@/styles/ui.module.css";
 import styles from "./Outside.module.css";
+import { SwarmSection } from "./SwarmSection";
 
+// The swarm builds the whole section (see Outside.swarm.ts).
 export function Outside() {
   const { music, programming } = profile.outside;
   return (
-    <section className={ui.sec} id="outside">
+    <section className={ui.sec} id="outside" data-swarm="outside" suppressHydrationWarning>
+      <SwarmSection section="outside" />
       <h2 data-b="text">
         Outside work<small>where the habits come from</small>
       </h2>

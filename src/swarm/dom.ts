@@ -45,7 +45,7 @@ export function unlockSize(el: Element): void {
 
 /**
  * False when the element has no box at all, as inside `display: none` at some widths.
- * Hidden build states use `visibility` and `opacity`, which still leave a box to build.
+ * Hidden build states use `opacity` and `clip-path`, which still leave a box to build.
  */
 export function rendered(el: Element): boolean {
   return el.getClientRects().length > 0;

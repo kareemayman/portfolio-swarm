@@ -3,6 +3,7 @@ import { CopyEmail } from "@/components/CopyEmail";
 import { cx } from "@/lib/cx";
 import ui from "@/styles/ui.module.css";
 import styles from "./Contact.module.css";
+import { SwarmSection } from "./SwarmSection";
 
 /* The console is markup only until milestone 5. Its controls are disabled and it
    says so, so the page never shows a made-up guard count or an input that ignores
@@ -40,6 +41,7 @@ function Console() {
           placeholder={placeholder}
           aria-label="Ask the agent or type a command"
           disabled
+          data-b="ph"
         />
         <button className={cx(ui.btn, ui.sm, ui.solid)} type="submit" disabled data-b="text">
           Run
@@ -49,10 +51,12 @@ function Console() {
   );
 }
 
+// The swarm builds the whole section, console included (see Contact.swarm.ts).
 export function Contact() {
   const { contact } = profile;
   return (
-    <section className={ui.sec} id="ask">
+    <section className={ui.sec} id="ask" data-swarm="ask" suppressHydrationWarning>
+      <SwarmSection section="ask" />
       <h2 data-b="text">
         Contact<small>{contact.where}</small>
       </h2>

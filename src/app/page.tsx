@@ -7,6 +7,7 @@ import { Nav } from "@/sections/Nav";
 import { Now } from "@/sections/Now";
 import { Outside } from "@/sections/Outside";
 import { Stack } from "@/sections/Stack";
+import { SwarmSection } from "@/sections/SwarmSection";
 import { Work } from "@/sections/Work";
 import ui from "@/styles/ui.module.css";
 import styles from "./page.module.css";
@@ -17,7 +18,9 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <section id="proof" aria-label="In numbers">
+        {/* suppressHydrationWarning: the head script may mark it data-built (see the layout). */}
+        <section id="proof" aria-label="In numbers" data-swarm="proof" suppressHydrationWarning>
+          <SwarmSection section="proof" />
           <Stats
             tight
             items={profile.proof.map((p) => ({

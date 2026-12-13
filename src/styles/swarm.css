@@ -168,11 +168,36 @@
   color: var(--on-agent);
 }
 
+/* The swatch row tag() opens. The picked swatch gets an outline. */
+#swarm .pop .sw {
+  display: flex;
+  gap: 6px;
+  padding: 2px;
+}
+
+#swarm .pop .sw i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+}
+
+#swarm .pop .sw i.hi {
+  border-color: var(--ink);
+}
+
 @keyframes swarm-popin {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.97);
   }
+}
+
+/* A tag before its color is picked: tag() adds this, and with --c unset the tag falls
+   back to grey. Important, so it wins over the color the server set inline. */
+.swarm-unpicked {
+  --c: initial !important;
 }
 
 /* The real font coming in after the draft one: font() adds this for a moment. */
@@ -250,5 +275,56 @@
 
   &[data-b="line"]:not(.on) {
     border-bottom-color: transparent;
+  }
+
+  &[data-b="count"]:not(.on) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* A line drawn through --p (scaleX(var(--p, 1))) starts undrawn. */
+  &[data-p]:not(.on) {
+    --p: 0;
+  }
+
+  /* Media and chips fade and scale in as they get .on. */
+  &[data-b="fill"],
+  &[data-b="chip"] {
+    transition:
+      opacity 0.25s,
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &:is([data-b="fill"], [data-b="chip"]):not(.on) {
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+  }
+
+  /* Grey while hidden too (--c unset), so a tag appears grey and only eases into its
+     color when tag() picks it. */
+  &[data-b="tag"]:not(.on) {
+    opacity: 0;
+    pointer-events: none;
+    --c: initial !important;
+  }
+
+  /* A row starts covered. sweep() uncovers it from the left as the cursor rides across. */
+  &[data-b="row"]:not(.on) {
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+  }
+
+  /* A week of the activity grid grows in from the bottom as heatSweep() passes it, through
+     its own transition (Now.module.css). */
+  &[data-b="col"]:not(.on) {
+    opacity: 0;
+    transform: scaleY(0.3);
+    pointer-events: none;
+  }
+
+  /* An input's placeholder stays hidden until typePh() types it in. */
+  &[data-b="ph"]:not(.on)::placeholder {
+    color: transparent;
   }
 }

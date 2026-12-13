@@ -3,6 +3,7 @@ import { profile } from "@content/profile";
 import { getContributions, type Level } from "@/lib/github";
 import ui from "@/styles/ui.module.css";
 import styles from "./Now.module.css";
+import { SwarmSection } from "./SwarmSection";
 
 // How much of --ink each activity level mixes into the empty square's color.
 const MIX: Record<Level, string> = { 0: "0%", 1: "22%", 2: "45%", 3: "70%", 4: "95%" };
@@ -54,10 +55,12 @@ async function GitHubPanel() {
   );
 }
 
+// The swarm builds the whole section (see Now.swarm.ts), with or without the GitHub panel.
 export function Now() {
   const { updated, items } = profile.now;
   return (
-    <section className={ui.sec} id="now">
+    <section className={ui.sec} id="now" data-swarm="now" suppressHydrationWarning>
+      <SwarmSection section="now" />
       <h2 data-b="text">
         Right now<small>updated {updated}</small>
       </h2>

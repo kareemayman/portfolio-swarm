@@ -90,6 +90,8 @@ export class Runner {
   /** The build in progress holds it. Each build gets a fresh one. */
   private token: Token = { dead: true };
   private io: IntersectionObserver | null = null;
+  /** Watches the whole screen, for sections leaving it while they build or wait. */
+  private offscreen: IntersectionObserver | null = null;
   private running = false;
   /** Whether the observer has reported where the sections are since start(). */
   private placed = false;
@@ -108,6 +110,7 @@ export class Runner {
     if (trigger) {
       this.triggers.set(trigger, key);
       this.io?.observe(trigger);
+      this.offscreen?.observe(trigger);
     }
     if (this.remembered.has(key)) this.finish(key); // built earlier this session
     this.changed();
@@ -125,6 +128,7 @@ export class Runner {
     if (trigger) {
       this.triggers.delete(trigger);
       this.io?.unobserve(trigger);
+      this.offscreen?.unobserve(trigger);
     }
     // The kill sent the queue back to waiting; queue again whatever is still in view.
     if (wasBuilding && this.running) this.observe();
@@ -152,6 +156,8 @@ export class Runner {
     this.kill();
     this.io?.disconnect();
     this.io = null;
+    this.offscreen?.disconnect();
+    this.offscreen = null;
     clearBoost(this.pace);
   }
 
@@ -170,17 +176,22 @@ export class Runner {
    * back to waiting, overlays are cleared and the cursors are freed.
    */
   kill(): void {
-    this.token.dead = true;
-    if (this.current) this.finish(this.current);
+    this.endBuild();
     for (const key of this.queue) {
       const section = this.sections.get(key);
       if (section) section.state = "pending";
     }
     this.queue = [];
+    this.changed();
+  }
+
+  /** Ends the build in progress: finishes its section, clears overlays, frees the cursors. */
+  private endBuild(): void {
+    this.token.dead = true;
+    if (this.current) this.finish(this.current);
     this.current = null;
     for (const overlay of this.options.layer.querySelectorAll(".tmp")) overlay.remove();
     this.release();
-    this.changed();
   }
 
   /** Finishes every section at once (Skip). */
@@ -267,22 +278,44 @@ export class Runner {
         entries.sort((a, b) => documentOrder(a.target, b.target));
         for (const entry of entries) {
           const key = this.triggers.get(entry.target);
-          if (!key) continue;
-          if (entry.isIntersecting) this.enqueue(key);
-          // Already scrolled past, as when the page opens at #work: the visitor would
-          // never see it build, and the hero's sticky nav would stay hidden.
-          else if (entry.boundingClientRect.bottom < 0 && this.state(key) === "pending") {
-            this.finishNow(key);
-          }
+          if (key && entry.isIntersecting) this.enqueue(key);
         }
+        // Sections already scrolled past are finished, whether this report names them (the
+        // page opened at #work) or not (a jump down the page skipped them). The visitor
+        // would never see them build, and the hero's sticky nav would stay hidden.
+        this.finishPassed();
         this.changed(); // the first report says the runner is going, even with nothing in view
       },
       { rootMargin: ROOT_MARGIN },
     );
+    // A section that leaves the screen completely while it builds or waits its turn is
+    // finished at once: nobody would see it, and the one scrolled to can start now.
+    this.offscreen ??= new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const key = this.triggers.get(entry.target);
+        const state = key ? this.state(key) : undefined;
+        if (!entry.isIntersecting && (state === "building" || state === "queued")) this.finishNow(key!);
+      }
+    });
     // Observing afresh reports where every trigger is now, so sections in view queue up.
     for (const trigger of this.triggers.keys()) {
       this.io.unobserve(trigger);
       this.io.observe(trigger);
+      this.offscreen.observe(trigger);
+    }
+  }
+
+  /**
+   * Finishes the sections still waiting above the view. Called on every report and when a
+   * build ends early: a jump down the page (the End key, a fast fling) skips sections
+   * without the observer ever seeing them cross the screen, so it never names them.
+   */
+  private finishPassed(): void {
+    for (const [key, section] of this.sections) {
+      const trigger = section.roots.at(-1);
+      if (section.state === "pending" && trigger && trigger.getBoundingClientRect().bottom < 0) {
+        this.finish(key);
+      }
     }
   }
 
@@ -314,9 +347,11 @@ export class Runner {
     const section = this.sections.get(key);
     if (!section || section.state === "built") return;
     if (this.current === key) {
-      // The kill finishes it and sends the queue back to waiting, so queue again what is in view.
-      this.kill();
-      this.observe();
+      // Only this build ends. The queue keeps its place and the next section starts at
+      // once, and pump() says so, so the bar goes straight from one to the other.
+      this.endBuild();
+      this.finishPassed();
+      void this.pump();
       return;
     }
     this.queue = this.queue.filter((k) => k !== key);
@@ -391,10 +426,13 @@ function documentOrder(a: Element, b: Element): number {
   return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
-/** A section's roots and everything inside them marked with data-b. */
+// What a section builds: elements marked data-b, and lines drawn through --p (data-p).
+const BUILT = "[data-b], [data-p]";
+
+/** A section's roots, and everything inside them, that the section builds. */
 function elements(roots: HTMLElement[]): Element[] {
   return roots.flatMap((root) => [
-    ...(root.hasAttribute("data-b") ? [root] : []),
-    ...root.querySelectorAll("[data-b]"),
+    ...(root.matches(BUILT) ? [root] : []),
+    ...root.querySelectorAll(BUILT),
   ]);
 }

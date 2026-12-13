@@ -122,6 +122,44 @@ export async function typeAll(a: Agent, els: Iterable<HTMLElement>, T: Token): P
   for (const el of els) await type(a, el, T);
 }
 
+// The prototype typed a placeholder two characters a frame: 240 a second at its 120Hz pace.
+const PH_CHARS_PER_SECOND = 240;
+
+/**
+ * Types an input's placeholder in, with the cursor riding the end of the text, and no
+ * outline or caret, as in the prototype. Until then the build states hide the placeholder
+ * (`data-b="ph"`). The input gets `.on` as typing starts and ends with its placeholder
+ * exactly as the server sent it.
+ */
+export async function typePh(a: Agent, el: HTMLInputElement | HTMLTextAreaElement, T: Token): Promise<void> {
+  const full = el.placeholder;
+  if (!rendered(el) || !full) {
+    el.classList.add("on");
+    return;
+  }
+
+  // Where the text ends after n characters, measured in the input's own font.
+  const r = docRect(el);
+  const style = getComputedStyle(el);
+  const left = r.x + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (ctx) ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const end = (n: number) => Math.min(r.x + r.w, left + (ctx?.measureText(full.slice(0, n)).width ?? 0));
+
+  await move(a, left, r.y + r.h / 2, T);
+  el.placeholder = "";
+  el.classList.add("on");
+  try {
+    await animate((full.length / PH_CHARS_PER_SECOND) * 1000, T, (p) => {
+      const n = Math.round(p * full.length);
+      el.placeholder = full.slice(0, n);
+      a.set(end(n), r.y + r.h * 0.7);
+    });
+  } finally {
+    el.placeholder = full;
+  }
+}
+
 /** The element's text nodes in document order, each with the text it holds now. */
 function textNodes(el: Element): [Text, string][] {
   const nodes: [Text, string][] = [];

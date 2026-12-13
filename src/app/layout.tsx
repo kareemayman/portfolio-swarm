@@ -51,10 +51,22 @@ const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify
 // If a script fails before the swarm takes over, or it hasn't within 4s, the class goes
 // and the page shows in full. Sections built earlier in the session get data-built as
 // the parser inserts them, which the build states leave alone, so they never paint hidden.
+// Opened at a link to a section (/#work), the page jumps straight there: the smooth
+// scrolling in tokens.css would glide down from the top, and the swarm would start on
+// whatever passed by. Smooth scrolling comes back once the page has loaded.
 const swarmScript = `(function () {
   var d = document.documentElement;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   d.classList.add("js");
+  if (location.hash) {
+    d.style.scrollBehavior = "auto";
+    addEventListener("load", function () {
+      requestAnimationFrame(function () {
+        d.style.removeProperty("scroll-behavior");
+        if (!d.getAttribute("style")) d.removeAttribute("style");
+      });
+    });
+  }
   var t = setTimeout(show, 4000);
   function show() { d.classList.remove("js"); stop(); }
   function stop() {
